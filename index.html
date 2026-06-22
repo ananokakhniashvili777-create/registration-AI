@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step Shop - Auth Test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; }
+    .form-group { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+    input, button { display: block; margin: 5px 0; padding: 8px; width: 100%; box-sizing: border-box; }
+    button { background-color: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    .logout-btn { background-color: #dc3545; }
+    .logout-btn:hover { background-color: #bd2130; }
+    #output { background: #f4f4f4; padding: 10px; border-left: 5px solid #007bff; white-space: pre-wrap; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <h2>Step Shop - აუტენტიფიკაციის ტესტირება</h2>
+  
+  <div class="form-group">
+    <h3>1. Sign Up (რეგისტრაცია)</h3>
+    <input type="text" id="reg-email" placeholder="Email">
+    <input type="password" id="reg-password" placeholder="Password">
+    <input type="text" id="reg-firstname" placeholder="First Name">
+    <input type="text" id="reg-lastname" placeholder="Last Name">
+    <input type="number" id="reg-age" placeholder="Age">
+    <button id="btn-signup">რეგისტრაცია</button>
+  </div>
+
+  <div class="form-group">
+    <h3>2. Sign In (ავტორიზაცია)</h3>
+    <input type="text" id="login-email" placeholder="Email">
+    <input type="password" id="login-password" placeholder="Password">
+    <button id="btn-signin">შესვლა</button>
+  </div>
+
+  <div class="form-group">
+    <h3>3. მიმდინარე მომხმარებელი & გამოსვლა</h3>
+    <button id="btn-getuser">მომხმარებლის ინფოს წამოღება</button>
+    <button id="btn-logout" class="logout-btn">Log Out (გამოსვლა)</button>
+  </div>
+
+  <div class="form-group">
+    <h3>4. Verify Email (იმეილის ვერიფიკაცია)</h3>
+    <input type="text" id="verify-token" placeholder="შეიყვანეთ ტოკენი იმეილიდან">
+    <button id="btn-verify">ვერიფიკაცია</button>
+  </div>
+
+  <div class="form-group">
+    <h3>5. Recovery Password (პაროლის აღდგენა)</h3>
+    <input type="text" id="recovery-email" placeholder="Email">
+    <button id="btn-recovery">აღდგენის კოდის გაგზავნა</button>
+  </div>
+
+  <div class="form-group">
+    <h3>6. Change Password (პაროლის შეცვლა)</h3>
+    <input type="password" id="change-old-pass" placeholder="ძველი პაროლი">
+    <input type="password" id="change-new-pass" placeholder="ახალი პაროლი">
+    <button id="btn-changepass">პაროლის შეცვლა</button>
+  </div>
+
+  <div class="form-group">
+    <h3>7. Update User Data (მონაცემების განახლება)</h3>
+    <input type="text" id="update-firstname" placeholder="ახალი სახელი">
+    <input type="text" id="update-lastname" placeholder="ახალი გვარი">
+    <input type="number" id="update-age" placeholder="ახალი ასაკი">
+    <button id="btn-updateuser">მონაცემების განახლება</button>
+  </div>
+
+  <h3>📊 შედეგი (API Response):</h3>
+  <div id="output">აქ გამოჩნდება პასუხი სერვერიდან...</div>
+
+  <script type="module">
+    import { AuthService } from './authService.js';
+
+    const output = document.getElementById('output');
+    const log = (data) => output.textContent = JSON.stringify(data, null, 2);
+    const logError = (err) => output.textContent = `შეცდომა: ${err.message}`;
+
+    // 1. Sign Up
+    document.getElementById('btn-signup').addEventListener('click', async () => {
+      const userData = {
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+        firstName: document.getElementById('reg-firstname').value,
+        lastName: document.getElementById('reg-lastname').value,
+        age: Number(document.getElementById('reg-age').value)
+      };
+      try { const res = await AuthService.signUp(userData); log(res); } catch (err) { logError(err); }
+    });
+
+    // 2. Sign In
+    document.getElementById('btn-signin').addEventListener('click', async () => {
+      const credentials = {
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value
+      };
+      try { const res = await AuthService.signIn(credentials); log(res); } catch (err) { logError(err); }
+    });
+
+    // 3. Get Current User
+    document.getElementById('btn-getuser').addEventListener('click', async () => {
+      try { const res = await AuthService.getCurrentUser(); log(res); } catch (err) { logError(err); }
+    });
+
+    // 4. Verify Email
+    document.getElementById('btn-verify').addEventListener('click', async () => {
+      const token = document.getElementById('verify-token').value;
+      try { const res = await AuthService.verifyEmail(token); log(res); } catch (err) { logError(err); }
+    });
+
+    // 5. Recovery Password
+    document.getElementById('btn-recovery').addEventListener('click', async () => {
+      const email = document.getElementById('recovery-email').value;
+      try { const res = await AuthService.recoveryPassword(email); log(res); } catch (err) { logError(err); }
+    });
+
+    // 6. Change Password
+    document.getElementById('btn-changepass').addEventListener('click', async () => {
+      const passwordData = {
+        oldPassword: document.getElementById('change-old-pass').value,
+        newPassword: document.getElementById('change-new-pass').value
+      };
+      try { const res = await AuthService.changePassword(passwordData); log(res); } catch (err) { logError(err); }
+    });
+
+    // 7. Update User Data
+    document.getElementById('btn-updateuser').addEventListener('click', async () => {
+      const updatedData = {
+        firstName: document.getElementById('update-firstname').value,
+        lastName: document.getElementById('update-lastname').value,
+        age: Number(document.getElementById('update-age').value)
+      };
+      try { const res = await AuthService.updateUserData(updatedData); log(res); } catch (err) { logError(err); }
+    });
+
+    // 8. Log Out
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      AuthService.logOut();
+    });
+  </script>
+</body>
+</html>
